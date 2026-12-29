@@ -5,9 +5,10 @@ interface Props {
   transactions: Transaction[];
   categories: Category[];
   balances: Balance[];
+  onSelectCategory: (category: string) => void;
 }
 
-export function BudgetProgress({ transactions, categories, balances }: Props) {
+export function BudgetProgress({ transactions, categories, balances, onSelectCategory }: Props) {
   const now = new Date();
   const monthTxs = filterBudgetTransactions(transactions, balances, categories, {
     year: now.getFullYear(),
@@ -34,7 +35,11 @@ export function BudgetProgress({ transactions, categories, balances }: Props) {
         const over = spent > cat.budget!;
 
         return (
-          <div key={cat.name}>
+          <button
+            key={cat.name}
+            onClick={() => onSelectCategory(cat.name)}
+            className="block w-full text-left active:opacity-70"
+          >
             <div className="mb-1 flex justify-between text-sm">
               <span className="font-medium">{cat.name}</span>
               <span className={over ? 'text-red-400' : 'text-slate-400'}>
@@ -50,7 +55,7 @@ export function BudgetProgress({ transactions, categories, balances }: Props) {
                 }}
               />
             </div>
-          </div>
+          </button>
         );
       })}
     </div>
