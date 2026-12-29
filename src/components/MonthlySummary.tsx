@@ -12,7 +12,7 @@ interface Props {
 
 export function MonthlySummary({ transactions, categories, balances, clearedDates, onClear }: Props) {
   const now = new Date();
-  const monthTxs = filterBudgetTransactions(transactions, balances, {
+  const monthTxs = filterBudgetTransactions(transactions, balances, categories, {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
   });

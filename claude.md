@@ -31,7 +31,7 @@ Akahu API → Firebase Function (scheduled + HTTP) → Google Sheets ← → PWA
 | Component        | Technology                                                        |
 |------------------|-------------------------------------------------------------------|
 | Bank feed        | Akahu API (NZ bank aggregator)                                    |
-| Sync worker      | Firebase Functions v2 (Node.js 20)                               |
+| Sync worker      | Firebase Functions v2 (Node.js 24)                               |
 | Scheduler        | Firebase Cloud Scheduler (cron)                                   |
 | Data store       | Google Sheets API v4                                              |
 | Frontend         | React + Vite (PWA)                                               |
@@ -76,6 +76,9 @@ Cleared and rewritten on every sync. For accounts on the ANZ Akahu connection, `
 | `name` | Category name | `Groceries` |
 | `colour` | Hex colour used in PWA | `#4CAF50` |
 | `budget` | Monthly budget target (optional) | `600` |
+| `excluded` | `TRUE` to exclude this category from spend calculations (Summary total, Budget tab, History) without tracking it as a personal debt | `TRUE` |
+
+The `excluded` flag is a general, manually-triggered exclusion mechanism — set it on any category directly in the sheet to pull it out of spend totals immediately, with no code change. Used for e.g. `Transfers` (moving money between accounts isn't spending). Contrast with `PERSONAL_CATEGORIES` in `spending.ts` (`Darragh Personal`, `Vicky Personal`), which are also excluded from spend but additionally tracked as running debts in the Summary tab's Personal due section — `excluded` categories are not.
 
 ### Sheet: `rules`
 
@@ -96,16 +99,6 @@ Applied when new transactions are appended. User can override in the PWA.
 | `diff` | `actual - expected` — written by the sync function | `-600` |
 
 One row per month. `expected` is filled in manually. Each sync updates `actual` and `diff` for the current month's row using the live sum of all account balances. Past months are frozen once the month rolls over.
-
-### Sheet: `history`
-
-| Column | Description | Example |
-|---|---|---|
-| `month` | Month in `YYYY-MM` format | `2026-04` |
-| `category` | Category name | `Groceries` |
-| `amount` | Total spend for that category that month (positive) | `450.00` |
-
-Written by the sync function from all settled transactions. Excludes Darragh Personal account. Header row written by the function. **Must create the sheet manually before the first sync.**
 
 ### Sheet: `meta`
 
@@ -145,10 +138,10 @@ firebase functions:secrets:set SYNC_SECRET        # shared secret for HTTP endpo
 ### Tabs
 
 1. **Transactions** — Scrollable list grouped by date. Debits with no category highlighted red. Shows account name and category. Tap to open category picker.
-2. **Summary** — Current month's total spend + total live balance across all accounts. Per-account balance list with this-month spend. Spend breakdown by category with bar chart. **Personal due** section: running total owed per personal category (defined in `PERSONAL_CATEGORIES` in `spending.ts`) since last cleared — cleared dates stored in `meta!A2:B*` (category name → date).
-3. **Budget** — Progress bars for each category that has a budget set in the `categories` sheet.
+2. **Summary** — Current month's total spend + total live balance across all accounts. Per-account balance list with this-month spend. Spend breakdown by category with bar chart. Spend totals exclude `PERSONAL_CATEGORIES` and any category flagged `excluded` in the `categories` sheet (see `getExcludedCategoryNames` in `spending.ts`). **Personal due** section: running total owed per personal category (defined in `PERSONAL_CATEGORIES` in `spending.ts`) since last cleared — cleared dates stored in `meta!A2:B*` (category name → date).
+3. **Budget** — Progress bars for each category that has a budget set in the `categories` sheet. Spend totals use the same exclusion rules as Summary.
 4. **Snapshot** — Monthly cash-on-hand targets vs actuals. Current month uses live balance total; past months show stored actuals. Diff shown per month.
-5. **History** — Per-month spend breakdown by category across all time. Excludes transactions in any category listed in `PERSONAL_CATEGORIES` (`spending.ts`). Computed from the full transactions list (no separate API call).
+5. **History** — Per-month spend breakdown by category across all time. Excludes transactions in any category listed in `PERSONAL_CATEGORIES` or flagged `excluded` in the `categories` sheet (`getExcludedCategoryNames` in `spending.ts`). Computed from the full transactions list (no separate API call).
 
 ### Header
 
@@ -177,7 +170,7 @@ BudgetAppV2/
 │   └── workflows/
 │       └── deploy.yml                 # deploy functions + hosting on push to main
 │
-├── functions/                         # Firebase Functions (Node.js 20 / TypeScript)
+├── functions/                         # Firebase Functions (Node.js 24 / TypeScript)
 │   └── src/
 │       ├── index.ts                   # syncAkahu (scheduled) + syncAkahuHttp (HTTP)
 │       ├── akahu.ts                   # Akahu API client (paginated, pending)
