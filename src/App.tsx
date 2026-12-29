@@ -11,6 +11,8 @@ import { MonthlySummary } from './components/MonthlySummary';
 import { BudgetProgress } from './components/BudgetProgress';
 import { SnapshotTab } from './components/SnapshotTab';
 import { HistoryTab } from './components/HistoryTab';
+import { CategoryTransactions } from './components/CategoryTransactions';
+import { filterBudgetTransactions } from './lib/spending';
 import type { Transaction } from './types';
 
 type View = 'transactions' | 'summary' | 'budget' | 'snapshot' | 'history';
@@ -20,6 +22,7 @@ export function App() {
   const [signing, setSigning] = useState(true);
   const [view, setView] = useState<View>('transactions');
   const [picking, setPicking] = useState<Transaction | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
@@ -86,6 +89,15 @@ export function App() {
     await categorise(picking, category);
     setPicking(null);
   }
+
+  const now = new Date();
+  const categoryTxs = selectedCategory
+    ? filterBudgetTransactions(transactions, balances, categories, {
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+      }).filter((tx) => tx.category === selectedCategory)
+    : [];
+  const currentMonthLabel = now.toLocaleString('en-NZ', { month: 'long', year: 'numeric' });
 
   if (!authed) {
     return (
@@ -181,7 +193,12 @@ export function App() {
           <MonthlySummary transactions={transactions} categories={categories} balances={balances} clearedDates={clearedDates} onClear={clearPersonal} />
         )}
         {!loading && view === 'budget' && (
-          <BudgetProgress transactions={transactions} categories={categories} balances={balances} />
+          <BudgetProgress
+            transactions={transactions}
+            categories={categories}
+            balances={balances}
+            onSelectCategory={setSelectedCategory}
+          />
         )}
         {!loading && view === 'snapshot' && (
           <SnapshotTab snapshots={snapshots} balances={balances} />
@@ -190,6 +207,19 @@ export function App() {
           <HistoryTab transactions={transactions} categories={categories} balances={balances} />
         )}
       </main>
+
+      {/* Category drill-down overlay */}
+      {selectedCategory && (
+        <CategoryTransactions
+          category={selectedCategory}
+          monthLabel={currentMonthLabel}
+          transactions={categoryTxs}
+          categories={categories}
+          balances={balances}
+          onTap={setPicking}
+          onClose={() => setSelectedCategory(null)}
+        />
+      )}
 
       {/* Category picker overlay */}
       {picking && (
