@@ -99,11 +99,12 @@ export async function setPersonalClearedDate(token: string, category: string, da
 }
 
 export async function getCategories(token: string): Promise<Category[]> {
-  const data = await request<{ values?: string[][] }>('/values/categories!A2:C', token);
+  const data = await request<{ values?: string[][] }>('/values/categories!A2:D', token);
   const rows = data.values ?? [];
   return rows.map((r) => ({
     name: r[0] ?? '',
     colour: r[1] ?? '#64748b',
     budget: r[2] ? parseFloat(r[2]) : undefined,
+    excluded: (r[3] ?? '').trim().toUpperCase() === 'TRUE',
   }));
 }

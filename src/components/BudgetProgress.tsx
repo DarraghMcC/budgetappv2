@@ -9,7 +9,7 @@ interface Props {
 
 export function BudgetProgress({ transactions, categories, balances }: Props) {
   const now = new Date();
-  const monthTxs = filterBudgetTransactions(transactions, balances, {
+  const monthTxs = filterBudgetTransactions(transactions, balances, categories, {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
   });
