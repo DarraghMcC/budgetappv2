@@ -13,6 +13,7 @@ export interface Category {
   name: string;
   colour: string;
   budget?: number;
+  excluded?: boolean;
 }
 
 export interface Balance {

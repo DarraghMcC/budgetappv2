@@ -60,11 +60,6 @@ Set `excluded` to `TRUE` on any category to pull it out of spend totals (Summary
 
 Case-insensitive substring match on description. Applied to new transactions at sync time.
 
-### `history`
-| `month` | `category` | `amount` |
-
-Written by the sync function. One row per month/category combination. Excludes the Darragh Personal account. Create this sheet manually before the first sync.
-
 ### `meta`
 Cell `B1` — last sync date (`YYYY-MM-DD`). Sync looks back 3 days from this date to catch late-arriving transactions.
 
