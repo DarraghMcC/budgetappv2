@@ -12,7 +12,8 @@ export function useCategories() {
     if (!token) return;
     setLoading(true);
     try {
-      setCategories(await getCategories(token));
+      const data = await getCategories(token);
+      setCategories([...data].sort((a, b) => a.name.localeCompare(b.name)));
     } catch (e) {
       console.error('[useCategories] Failed to load categories:', e);
     } finally {

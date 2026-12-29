@@ -139,7 +139,7 @@ firebase functions:secrets:set SYNC_SECRET        # shared secret for HTTP endpo
 
 1. **Transactions** — Scrollable list grouped by date. Debits with no category highlighted red. Shows account name and category. Tap to open category picker.
 2. **Summary** — Current month's total spend + total live balance across all accounts. Per-account balance list with this-month spend. Spend breakdown by category with bar chart. Spend totals exclude `PERSONAL_CATEGORIES` and any category flagged `excluded` in the `categories` sheet (see `getExcludedCategoryNames` in `spending.ts`). **Personal due** section: running total owed per personal category (defined in `PERSONAL_CATEGORIES` in `spending.ts`) since last cleared — cleared dates stored in `meta!A2:B*` (category name → date).
-3. **Budget** — Progress bars for each category that has a budget set in the `categories` sheet. Spend totals use the same exclusion rules as Summary.
+3. **Budget** — Progress bars for each category that has a budget set in the `categories` sheet. Spend totals use the same exclusion rules as Summary. Tapping a category opens a drill-down (`CategoryTransactions.tsx`) listing that category's current-month transactions; tapping a transaction there opens the same category picker as the Transactions tab, so the category can be corrected in place.
 4. **Snapshot** — Monthly cash-on-hand targets vs actuals. Current month uses live balance total; past months show stored actuals. Diff shown per month.
 5. **History** — Per-month spend breakdown by category across all time. Excludes transactions in any category listed in `PERSONAL_CATEGORIES` or flagged `excluded` in the `categories` sheet (`getExcludedCategoryNames` in `spending.ts`). Computed from the full transactions list (no separate API call).
 
@@ -194,6 +194,7 @@ BudgetAppV2/
 │       ├── TransactionList.tsx
 │       ├── TransactionRow.tsx
 │       ├── CategoryPicker.tsx
+│       ├── CategoryTransactions.tsx   # Budget tab drill-down: transactions for a tapped category
 │       ├── MonthlySummary.tsx
 │       ├── BudgetProgress.tsx
 │       └── SnapshotTab.tsx
