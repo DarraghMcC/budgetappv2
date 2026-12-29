@@ -4,9 +4,7 @@ import { useTransactions } from './hooks/useTransactions';
 import { useCategories } from './hooks/useCategories';
 import { useBalances } from './hooks/useBalances';
 import { useSnapshots } from './hooks/useSnapshots';
-import { useCheckpoints } from './hooks/useCheckpoints';
 import { usePersonalCleared } from './hooks/usePersonalCleared';
-import { applyCheckpoints } from './lib/checkpoints';
 import { TransactionList } from './components/TransactionList';
 import { CategoryPicker } from './components/CategoryPicker';
 import { MonthlySummary } from './components/MonthlySummary';
@@ -31,7 +29,6 @@ export function App() {
   const { categories, load: loadCategories } = useCategories();
   const { balances, load: loadBalances } = useBalances();
   const { snapshots, load: loadSnapshots } = useSnapshots();
-  const { checkpoints, load: loadCheckpoints } = useCheckpoints();
   const { clearedDates, load: loadCleared, clear: clearPersonal } = usePersonalCleared();
 
   // Handle OAuth redirect callback on mount
@@ -41,7 +38,7 @@ export function App() {
         const token = await restoreSession() ?? await handleOAuthCallback();
         if (token) {
           setAuthed(true);
-          await Promise.all([load(), loadCategories(), loadBalances(), loadSnapshots(), loadCheckpoints(), loadCleared()]);
+          await Promise.all([load(), loadCategories(), loadBalances(), loadSnapshots(), loadCleared()]);
         }
       } catch (e) {
         setAuthError(e instanceof Error ? e.message : 'Sign-in failed');
@@ -75,7 +72,7 @@ export function App() {
       const data = await res.json() as { ok?: boolean; synced?: number; error?: string };
       if (!res.ok) throw new Error(data.error ?? 'Sync failed');
       setSyncMsg(`Synced ${data.synced ?? 0} new transactions`);
-      await Promise.all([load(), loadBalances(), loadCheckpoints()]);
+      await Promise.all([load(), loadBalances()]);
     } catch (e) {
       console.error('[triggerSync] Sync failed:', e);
       setSyncMsg(e instanceof Error ? e.message : 'Sync failed');
@@ -83,8 +80,6 @@ export function App() {
       setSyncing(false);
     }
   }
-
-  const adjustedBalances = applyCheckpoints(balances, checkpoints, transactions);
 
   async function handleCategorySelect(category: string) {
     if (!picking) return;
@@ -178,21 +173,21 @@ export function App() {
           <TransactionList
             transactions={transactions}
             categories={categories}
-            balances={adjustedBalances}
+            balances={balances}
             onTap={setPicking}
           />
         )}
         {!loading && view === 'summary' && (
-          <MonthlySummary transactions={transactions} categories={categories} balances={adjustedBalances} clearedDates={clearedDates} onClear={clearPersonal} />
+          <MonthlySummary transactions={transactions} categories={categories} balances={balances} clearedDates={clearedDates} onClear={clearPersonal} />
         )}
         {!loading && view === 'budget' && (
-          <BudgetProgress transactions={transactions} categories={categories} balances={adjustedBalances} />
+          <BudgetProgress transactions={transactions} categories={categories} balances={balances} />
         )}
         {!loading && view === 'snapshot' && (
-          <SnapshotTab snapshots={snapshots} balances={adjustedBalances} />
+          <SnapshotTab snapshots={snapshots} balances={balances} />
         )}
         {!loading && view === 'history' && (
-          <HistoryTab transactions={transactions} categories={categories} balances={adjustedBalances} />
+          <HistoryTab transactions={transactions} categories={categories} balances={balances} />
         )}
       </main>
 
