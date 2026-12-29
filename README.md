@@ -51,7 +51,9 @@ Pending (unprocessed) transactions are stored with a `pending_` ID prefix and `[
 Cleared and rewritten each sync. For ANZ-connection accounts, `balance` includes that account's pending transaction total — ANZ reports its balance as posted-only, unlike other Akahu connections.
 
 ### `categories`
-| `name` | `colour` | `budget` |
+| `name` | `colour` | `budget` | `excluded` |
+
+Set `excluded` to `TRUE` on any category to pull it out of spend totals (Summary, Budget, History) without code changes — e.g. `Transfers`. Unlike the hardcoded personal categories (`Darragh Personal`, `Vicky Personal`), `excluded` categories aren't tracked as running debts.
 
 ### `rules` (auto-categorisation)
 | `pattern` | `category` |
@@ -85,7 +87,7 @@ One row per month. `expected` is set manually. `actual` and `diff` are written b
 
 ```
 BudgetAppV2/
-├── functions/                  # Firebase Functions (Node.js 20 / TypeScript)
+├── functions/                  # Firebase Functions (Node.js 24 / TypeScript)
 │   └── src/
 │       ├── index.ts            # syncAkahu (scheduled) + syncAkahuHttp (HTTP)
 │       ├── akahu.ts            # Akahu API client (paginated + pending)
